@@ -1,15 +1,12 @@
+
 from langchain_community.vectorstores import FAISS
-from langchain_huggingface import HuggingFaceEndpointEmbeddings
-import os
+from langchain_huggingface import HuggingFaceEmbeddings
 
-from dotenv import load_dotenv
-load_dotenv()
-
-# Use Hugging Face's Free API instead of local PyTorch to save ~500MB of RAM!
-# This uses the exact same model but relies on the cloud endpoint.
-embeddings = HuggingFaceEndpointEmbeddings(
-    model="sentence-transformers/all-MiniLM-L6-v2",
-    huggingfacehub_api_token=os.getenv("HF_TOKEN")
+# Use the same local Hugging Face model and configuration
+embeddings = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2",
+    model_kwargs={"device": "cpu"},
+    encode_kwargs={"normalize_embeddings": True}
 )
 
 vectorstore = FAISS.load_local(
@@ -18,7 +15,9 @@ vectorstore = FAISS.load_local(
     allow_dangerous_deserialization=True
 )
 
-retriever = vectorstore.as_retriever(search_kwargs={"k": 2})
+retriever = vectorstore.as_retriever(
+    search_kwargs={"k": 2}
+)
 
 
 def retrieve_context(query: str) -> str:
